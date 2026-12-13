@@ -37,7 +37,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libncurses-dev bison flex libssl-dev \
-            libelf-dev bc wget xz-utils zstd dwarves debhelper rsync kmod cpio git
+            libelf-dev libdw-dev bc wget xz-utils zstd dwarves debhelper rsync kmod cpio git
 
       - name: Descargar código fuente de kernel.org
         run: |
