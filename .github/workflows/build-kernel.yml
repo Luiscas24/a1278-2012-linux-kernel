@@ -43,7 +43,7 @@ jobs:
         run: |
           VER="${{ github.event.inputs.kernel_version }}"
           MAJOR="${VER%%.*}"
-          wget -q "https://kernel.org{MAJOR}.x/linux-${VER}.tar.xz"
+          wget -q "https://cdn.kernel.org/pub/linux/kernel/v${MAJOR}.x/linux-${VER}.tar.xz"
           tar -xf "linux-${VER}.tar.xz"
           mv "linux-${VER}" linux-src
 
