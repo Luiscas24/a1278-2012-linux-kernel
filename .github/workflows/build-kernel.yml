@@ -10,7 +10,7 @@ on:
       custom_tag:
         description: 'Sufijo local del paquete'
         required: true
-        default: '-mbp-custom'
+        default: '-a1278-2012'
 
 permissions:
   contents: write
