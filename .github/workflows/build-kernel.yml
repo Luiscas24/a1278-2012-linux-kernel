@@ -67,8 +67,9 @@ jobs:
 
       - name: Compilar paquetes .deb (bindeb-pkg)
         run: |
-          cd linux-src
-          make -j$(nproc) bindeb-pkg LOCALVERSION="${{ github.event.inputs.custom_tag }}"
+          LOCALVERSION="${{ github.event.inputs.custom_tag }}" \
+          HOSTCFLAGS="-O2 -march=x86-64-v2 -mtune=ivybridge" \
+          HOSTCXXFLAGS="-O2 -march=x86-64-v2 -mtune=ivybridge"
 
       - name: Preparar paquetes generados
         run: |
