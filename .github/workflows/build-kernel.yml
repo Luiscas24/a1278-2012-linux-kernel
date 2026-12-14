@@ -102,6 +102,8 @@ jobs:
           scripts/config --disable WLAN_VENDOR_REALTEK
           scripts/config --disable WLAN_VENDOR_ATHEROS
           scripts/config --disable WLAN_VENDOR_MEDIATEK
+          scripts/config --disable KERNEL_ZSTD
+          scripts/config --enable KERNEL_GZIP
           make olddefconfig
           sed -i 's/-O2/-O2 -march=ivybridge -mtune=ivybridge/g' tools/objtool/Makefile || true
 
