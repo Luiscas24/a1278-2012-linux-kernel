@@ -62,8 +62,14 @@ jobs:
         run: |
           cp config/config-base linux-src/.config
           cd linux-src
+          scripts/config --disable SYSTEM_TRUSTED_KEYS
+          scripts/config --disable SYSTEM_REVOCATION_KEYS
+          scripts/config --set-str MODULE_SIG_KEY ""
+          scripts/config --enable GENERIC_CPU
+          scripts/config --disable X86_NATIVE_CPU
           make olddefconfig
           sed -i 's/-O2/-O2 -march=ivybridge -mtune=ivybridge/g' tools/objtool/Makefile || true
+
 
       - name: Compilar paquetes .deb (bindeb-pkg)
         run: |
@@ -73,6 +79,7 @@ jobs:
           KCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
           HOSTCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
           HOSTCXXFLAGS="-O2 -march=ivybridge -mtune=ivybridge"
+
 
       - name: Preparar paquetes generados
         run: |
