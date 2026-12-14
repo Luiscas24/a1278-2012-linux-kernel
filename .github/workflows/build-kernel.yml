@@ -32,11 +32,18 @@ jobs:
           sudo docker image prune --all --force || true
           df -h
 
+      - name: Configurar ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: kernel-ivybridge
+          max-size: 2G
+
       - name: Instalar dependencias de compilación
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libncurses-dev bison flex libssl-dev \
-            libelf-dev libdw-dev bc wget xz-utils zstd dwarves debhelper rsync kmod cpio git
+            libelf-dev libdw-dev bc wget xz-utils zstd dwarves debhelper rsync kmod cpio git ccache
+
 
       - name: Descargar código fuente de kernel.org
         run: |
@@ -72,16 +79,42 @@ jobs:
           scripts/config --enable DEBUG_INFO_NONE
           scripts/config --enable GENERIC_CPU
           scripts/config --disable X86_NATIVE_CPU
+          # Recorte de drivers pesados ajenos al MacBook Pro A1278 (acelera compilación)
+          scripts/config --disable DRM_AMDGPU
+          scripts/config --disable DRM_RADEON
+          scripts/config --disable DRM_NOUVEAU
+          scripts/config --disable INFINIBAND
+          scripts/config --disable MEDIA_SUPPORT
+          scripts/config --disable CEPH_FS
+          scripts/config --disable OCFS2_FS
+          scripts/config --disable GFS2_FS
+          scripts/config --disable BTRFS_FS
+          scripts/config --disable XFS_FS
+          scripts/config --disable ZFS
+          scripts/config --disable SND_SOC
+          scripts/config --disable NET_VENDOR_MELLANOX
+          scripts/config --disable NET_VENDOR_CHELSIO
+          scripts/config --disable NET_VENDOR_CAVIUM
+          scripts/config --disable NET_VENDOR_INTEL
+          scripts/config --disable NET_VENDOR_REALTEK
+          scripts/config --disable NET_VENDOR_ATHEROS
+          scripts/config --disable WLAN_VENDOR_INTEL
+          scripts/config --disable WLAN_VENDOR_REALTEK
+          scripts/config --disable WLAN_VENDOR_ATHEROS
+          scripts/config --disable WLAN_VENDOR_MEDIATEK
           make olddefconfig
           sed -i 's/-O2/-O2 -march=ivybridge -mtune=ivybridge/g' tools/objtool/Makefile || true
+
 
       - name: Compilar paquetes .deb (bindeb-pkg)
         run: |
           cd linux-src
           make -j$(nproc) bindeb-pkg \
+            CC="ccache gcc" \
             LOCALVERSION="${{ github.event.inputs.custom_tag }}" \
             HOSTCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
             HOSTCXXFLAGS="-O2 -march=ivybridge -mtune=ivybridge"
+
 
       - name: Preparar paquetes generados
         run: |
