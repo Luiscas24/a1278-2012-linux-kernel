@@ -26,7 +26,6 @@ jobs:
           git fetch --depth=1 origin ${{ github.sha }}
           git checkout FETCH_HEAD
 
-
       - name: Liberar espacio en disco del runner
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -64,14 +63,16 @@ jobs:
           cp config/config-base linux-src/.config
           cd linux-src
           make olddefconfig
+          sed -i 's/-O2/-O2 -march=ivybridge -mtune=ivybridge/g' tools/objtool/Makefile || true
 
       - name: Compilar paquetes .deb (bindeb-pkg)
         run: |
           cd linux-src
           make -j$(nproc) bindeb-pkg \
           LOCALVERSION="${{ github.event.inputs.custom_tag }}" \
-          HOSTCFLAGS="-O2 -march=x86-64-v2 -mtune=ivybridge" \
-          HOSTCXXFLAGS="-O2 -march=x86-64-v2 -mtune=ivybridge"
+          KCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
+          HOSTCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
+          HOSTCXXFLAGS="-O2 -march=ivybridge -mtune=ivybridge"
 
       - name: Preparar paquetes generados
         run: |
@@ -85,6 +86,78 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kernel-${{ github.event.inputs.kernel_version }}-deb
+          path: dist/*.deb
+
+  build-broadcom:
+    needs: build-kernel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar paquetes del kernel
+        uses: actions/download-artifact@v4
+        with:
+          name: kernel-${{ github.event.inputs.kernel_version }}-deb
+          path: dist
+
+      - name: Instalar headers generados
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git wget kmod
+          sudo dpkg -i dist/linux-headers-*.deb
+
+      - name: Compilar driver Broadcom BCM4331
+        run: |
+          KVER="${{ github.event.inputs.kernel_version }}${{ github.event.inputs.custom_tag }}"
+          git clone --depth=1 https://github.com/joanbm/broadcom-wl-linux-mainline
+          cd broadcom-wl-linux-mainline
+          ./download
+          ./extract_and_patch
+          cd hybrid-v35_64-nodebug-pcoem-6_30_223_271
+          make KBASE="/lib/modules/${KVER}" OBJTOOL=true
+
+      - name: Empaquetar driver Wi-Fi en .deb
+        run: |
+          KVER="${{ github.event.inputs.kernel_version }}${{ github.event.inputs.custom_tag }}"
+          PKG_DIR="broadcom-wl_${KVER}_amd64"
+          mkdir -p "${PKG_DIR}/DEBIAN"
+          mkdir -p "${PKG_DIR}/lib/modules/${KVER}/kernel/drivers/net/wireless"
+          mkdir -p "${PKG_DIR}/etc/modprobe.d"
+
+          cp broadcom-wl-linux-mainline/hybrid-v35_64-nodebug-pcoem-6_30_223_271/wl.ko \
+             "${PKG_DIR}/lib/modules/${KVER}/kernel/drivers/net/wireless/"
+
+          cat << 'EOF' > "${PKG_DIR}/etc/modprobe.d/blacklist-bcm43.conf"
+          blacklist b43
+          blacklist b43legacy
+          blacklist ssb
+          blacklist bcma
+          blacklist brcmsmac
+          blacklist brcmfmac
+          EOF
+
+          cat << EOF > "${PKG_DIR}/DEBIAN/control"
+          Package: broadcom-wl-${KVER}
+          Version: 6.30.223.271-1
+          Section: kernel
+          Priority: optional
+          Architecture: amd64
+          Depends: linux-image-${KVER}
+          Maintainer: Luiscas24
+          Description: Broadcom BCM4331 wl.ko driver precompiled for ${KVER}
+          EOF
+
+          cat << EOF > "${PKG_DIR}/DEBIAN/postinst"
+          #!/bin/sh
+          depmod -a ${KVER}
+          EOF
+          chmod 755 "${PKG_DIR}/DEBIAN/postinst"
+
+          dpkg-deb --build "${PKG_DIR}" "dist/broadcom-wl-${KVER}_6.30.223.271_amd64.deb"
+          ls -lh dist/
+
+      - name: Subir bundle completo como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ github.event.inputs.kernel_version }}-bundle
           path: dist/*.deb
 
       - name: Publicar en GitHub Releases
