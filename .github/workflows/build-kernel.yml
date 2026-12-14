@@ -79,11 +79,9 @@ jobs:
         run: |
           cd linux-src
           make -j$(nproc) bindeb-pkg \
-          LOCALVERSION="${{ github.event.inputs.custom_tag }}" \
-          KCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
-          HOSTCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
-          HOSTCXXFLAGS="-O2 -march=ivybridge -mtune=ivybridge"
-
+            LOCALVERSION="${{ github.event.inputs.custom_tag }}" \
+            HOSTCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
+            HOSTCXXFLAGS="-O2 -march=ivybridge -mtune=ivybridge"
 
       - name: Preparar paquetes generados
         run: |
