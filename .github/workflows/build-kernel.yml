@@ -72,6 +72,9 @@ jobs:
           # Soporte base EFI, framebuffer, sistemas de archivos y systemd/contenedores
           scripts/config --enable EFI
           scripts/config --enable EFI_STUB
+          scripts/config --enable APPLE_PROPERTIES
+          scripts/config --enable DRM_SIMPLEDRM
+          scripts/config --enable DRM_FBDEV_EMULATION
           scripts/config --enable EFIVAR_FS
           scripts/config --enable SYSFB_SIMPLEFB
           scripts/config --enable FB_EFI
