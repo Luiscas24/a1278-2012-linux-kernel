@@ -6,7 +6,7 @@ on:
       kernel_version:
         description: 'Versión exacta de kernel.org (ej. 7.3.8)'
         required: true
-        default: '7.3.8'
+        default: '7.3.9'
       custom_tag:
         description: 'Sufijo local del paquete'
         required: true
@@ -105,8 +105,6 @@ jobs:
           scripts/config --disable KERNEL_ZSTD
           scripts/config --enable KERNEL_GZIP
           make olddefconfig
-          sed -i 's/-O2/-O2 -march=ivybridge -mtune=ivybridge/g' tools/objtool/Makefile || true
-
 
       - name: Compilar paquetes .deb (bindeb-pkg)
         run: |
