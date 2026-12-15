@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       kernel_version:
-        description: 'Versión exacta de kernel.org (ej. 7.3.8)'
+        description: 'Versión exacta de kernel.org (ej. 7.3.9)'
         required: true
         default: '7.3.9'
       custom_tag:
