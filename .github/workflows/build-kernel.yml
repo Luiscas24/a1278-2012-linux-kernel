@@ -169,7 +169,7 @@ jobs:
       - name: Compilar driver Broadcom BCM4331
         run: |
           KVER="${{ github.event.inputs.kernel_version }}${{ github.event.inputs.custom_tag }}"
-          git clone --depth=1 https://github.com
+          git clone --depth=1 https://github.com/joanbm/broadcom-wl-linux-mainline.git
           cd broadcom-wl-linux-mainline
           ./download
           ./extract_and_patch
