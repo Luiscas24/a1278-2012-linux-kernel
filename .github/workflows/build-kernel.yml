@@ -65,45 +65,64 @@ jobs:
             echo "Sin parches adicionales en /patches"
           fi
 
-      - name: Configurar .config desde base de Mint
+      - name: Configurar .config limpio para MacBook Pro A1278 (Ivy Bridge)
         run: |
-          cp config/config-base linux-src/.config
           cd linux-src
-          scripts/config --disable SYSTEM_TRUSTED_KEYS
-          scripts/config --disable SYSTEM_REVOCATION_KEYS
+          make defconfig
+          # Soporte base EFI, framebuffer, sistemas de archivos y systemd/contenedores
+          scripts/config --enable EFI
+          scripts/config --enable EFI_STUB
+          scripts/config --enable EFIVAR_FS
+          scripts/config --enable SYSFB_SIMPLEFB
+          scripts/config --enable FB_EFI
+          scripts/config --enable FRAMEBUFFER_CONSOLE
+          scripts/config --enable EXT4_FS
+          scripts/config --enable VFAT_FS
+          scripts/config --enable EXFAT_FS
+          scripts/config --enable NTFS3_FS
+          scripts/config --enable FUSE_FS
+          scripts/config --enable TMPFS
+          scripts/config --enable TMPFS_POSIX_ACL
+          scripts/config --enable CGROUPS
+          scripts/config --enable NAMESPACES
+          scripts/config --enable USER_NS
+          scripts/config --enable SECCOMP
+          scripts/config --enable INOTIFY_USER
+          scripts/config --enable AUTOFS_FS
+          scripts/config --enable OVERLAY_FS
+          scripts/config --enable CRYPTO_USER_API_HASH
+          scripts/config --enable CRYPTO_USER_API_SKCIPHER
+          # Hardware MacBook Pro A1278 (Intel HD 4000, Audio, Ethernet, USB, Thunderbolt, Cámara, Bluetooth y Wi-Fi)
+          scripts/config --module DRM_I915
+          scripts/config --module SND_HDA_INTEL
+          scripts/config --module SND_HDA_CODEC_CIRRUS
+          scripts/config --module SND_HDA_CODEC_HDMI
+          scripts/config --module TG3
+          scripts/config --enable CFG80211
+          scripts/config --enable CFG80211_WEXT
+          scripts/config --enable LIB80211
+          scripts/config --module BT
+          scripts/config --module BT_RFCOMM
+          scripts/config --module BT_BNEP
+          scripts/config --module BT_HCIBTUSB
+          scripts/config --module USB_STORAGE
+          scripts/config --module UAS
+          scripts/config --module USB_XHCI_HCD
+          scripts/config --module USB_EHCI_HCD
+          scripts/config --module HID_APPLE
+          scripts/config --module APPLESMC
+          scripts/config --module SENSORS_CORETEMP
+          scripts/config --module THUNDERBOLT
+          scripts/config --module MMC
+          scripts/config --module MMC_SDHCI
+          scripts/config --module MMC_SDHCI_PCI
+          scripts/config --module MEDIA_SUPPORT
+          scripts/config --module MEDIA_USB_SUPPORT
+          scripts/config --module USB_VIDEO_CLASS
+          # Desactivar firma automática y debug pesado
           scripts/config --disable MODULE_SIG
-          scripts/config --disable MODULE_SIG_ALL
-          scripts/config --set-str MODULE_SIG_KEY ""
           scripts/config --disable DEBUG_INFO
-          scripts/config --disable DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT
           scripts/config --enable DEBUG_INFO_NONE
-          scripts/config --enable GENERIC_CPU
-          scripts/config --disable X86_NATIVE_CPU
-          # Recorte de drivers pesados ajenos al MacBook Pro A1278 (acelera compilación)
-          scripts/config --disable DRM_AMDGPU
-          scripts/config --disable DRM_RADEON
-          scripts/config --disable DRM_NOUVEAU
-          scripts/config --disable INFINIBAND
-          scripts/config --disable MEDIA_SUPPORT
-          scripts/config --disable CEPH_FS
-          scripts/config --disable OCFS2_FS
-          scripts/config --disable GFS2_FS
-          scripts/config --disable BTRFS_FS
-          scripts/config --disable XFS_FS
-          scripts/config --disable ZFS
-          scripts/config --disable SND_SOC
-          scripts/config --disable NET_VENDOR_MELLANOX
-          scripts/config --disable NET_VENDOR_CHELSIO
-          scripts/config --disable NET_VENDOR_CAVIUM
-          scripts/config --disable NET_VENDOR_INTEL
-          scripts/config --disable NET_VENDOR_REALTEK
-          scripts/config --disable NET_VENDOR_ATHEROS
-          scripts/config --disable WLAN_VENDOR_INTEL
-          scripts/config --disable WLAN_VENDOR_REALTEK
-          scripts/config --disable WLAN_VENDOR_ATHEROS
-          scripts/config --disable WLAN_VENDOR_MEDIATEK
-          scripts/config --disable KERNEL_ZSTD
-          scripts/config --enable KERNEL_GZIP
           make olddefconfig
 
       - name: Compilar paquetes .deb (bindeb-pkg)
@@ -114,7 +133,6 @@ jobs:
             LOCALVERSION="${{ github.event.inputs.custom_tag }}" \
             HOSTCFLAGS="-O2 -march=ivybridge -mtune=ivybridge" \
             HOSTCXXFLAGS="-O2 -march=ivybridge -mtune=ivybridge"
-
 
       - name: Preparar paquetes generados
         run: |
