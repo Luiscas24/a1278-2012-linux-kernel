@@ -122,6 +122,11 @@ jobs:
           scripts/config --module SND_HDA_CODEC_CS420X
           scripts/config --module APPLESMC
           scripts/config --module SENSORS_CORETEMP
+          scripts/config --enable NEW_LEDS
+          scripts/config --enable LEDS_CLASS
+          scripts/config --enable LEDS_TRIGGERS
+          scripts/config --enable HWMON
+          scripts/config --module SENSORS_APPLESMC
           scripts/config --module THUNDERBOLT
           scripts/config --module MMC
           scripts/config --module MMC_SDHCI
@@ -198,7 +203,7 @@ jobs:
           cp broadcom-wl-linux-mainline/hybrid-v35_64-nodebug-pcoem-6_30_223_271/wl.ko \
              "${PKG_DIR}/lib/modules/${KVER}/kernel/drivers/net/wireless/"
 
-          cat << 'EOF' > "${PKG_DIR}/etc/modprobe.d/blacklist-bcm43.conf"
+          cat << 'EOF' > "${PKG_DIR}/etc/modprobe.d/blacklist-bcm43-${KVER}.conf"
           blacklist b43
           blacklist b43legacy
           blacklist ssb
