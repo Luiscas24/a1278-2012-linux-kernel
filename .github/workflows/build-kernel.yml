@@ -113,6 +113,13 @@ jobs:
           scripts/config --module USB_XHCI_HCD
           scripts/config --module USB_EHCI_HCD
           scripts/config --module HID_APPLE
+          scripts/config --module HID_APPLEIR
+          scripts/config --enable INPUT_MOUSE
+          scripts/config --module MOUSE_BCM5974
+          scripts/config --module APPLE_GMUX
+          scripts/config --module APPLE_MFI_FASTCHARGE
+          scripts/config --module BACKLIGHT_APPLE
+          scripts/config --module SND_HDA_CODEC_CS420X
           scripts/config --module APPLESMC
           scripts/config --module SENSORS_CORETEMP
           scripts/config --module THUNDERBOLT
