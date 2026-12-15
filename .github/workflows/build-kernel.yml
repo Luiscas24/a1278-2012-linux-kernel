@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build-kernel:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository (SHA-256)
         run: |
@@ -121,8 +121,10 @@ jobs:
           scripts/config --module USB_VIDEO_CLASS
           # Desactivar firma automática y debug pesado
           scripts/config --disable MODULE_SIG
+          scripts/config --disable WERROR
           scripts/config --disable DEBUG_INFO
           scripts/config --enable DEBUG_INFO_NONE
+          scripts/config --disable WERROR
           make olddefconfig
 
       - name: Compilar paquetes .deb (bindeb-pkg)
@@ -150,7 +152,7 @@ jobs:
 
   build-broadcom:
     needs: build-kernel
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Descargar paquetes del kernel
         uses: actions/download-artifact@v4
@@ -167,12 +169,13 @@ jobs:
       - name: Compilar driver Broadcom BCM4331
         run: |
           KVER="${{ github.event.inputs.kernel_version }}${{ github.event.inputs.custom_tag }}"
-          git clone --depth=1 https://github.com/joanbm/broadcom-wl-linux-mainline
+          git clone --depth=1 https://github.com
           cd broadcom-wl-linux-mainline
           ./download
           ./extract_and_patch
           cd hybrid-v35_64-nodebug-pcoem-6_30_223_271
-          make KBASE="/lib/modules/${KVER}" OBJTOOL=true
+          make KBASE="/lib/modules/${KVER}" KCFLAGS="-Wno-error" OBJTOOL=true
+
 
       - name: Empaquetar driver Wi-Fi en .deb
         run: |
