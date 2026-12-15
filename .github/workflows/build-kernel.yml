@@ -128,6 +128,8 @@ jobs:
           scripts/config --enable HWMON
           scripts/config --module SENSORS_APPLESMC
           scripts/config --module THUNDERBOLT
+          scripts/config --enable HOTPLUG_PCI
+          scripts/config --enable HOTPLUG_PCI_PCIE
           scripts/config --module MMC
           scripts/config --module MMC_SDHCI
           scripts/config --module MMC_SDHCI_PCI
