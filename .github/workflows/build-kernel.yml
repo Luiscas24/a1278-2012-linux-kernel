@@ -147,6 +147,11 @@ jobs:
           scripts/config --module CONFIG_HID_LOGITECH_DJ
           scripts/config --module CONFIG_HID_LOGITECH_HIDPP
           scripts/config --disable R8169
+          # Adaptadores Ethernet USB (UGREEN / ASIX AX88179 y Realtek USB)
+          scripts/config --module USB_USBNET
+          scripts/config --module USB_NET_AX88179_178A
+          scripts/config --module USB_NET_AX8817X
+          scripts/config --module USB_RTL8152
           make olddefconfig
 
       - name: Compilar paquetes .deb (bindeb-pkg)
