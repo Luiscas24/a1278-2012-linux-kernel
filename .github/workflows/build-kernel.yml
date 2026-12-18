@@ -152,6 +152,7 @@ jobs:
           scripts/config --module USB_NET_AX88179_178A
           scripts/config --module USB_NET_AX8817X
           scripts/config --module USB_RTL8152
+          scripts/config --disable REALTEK_PHY
           make olddefconfig
 
       - name: Compilar paquetes .deb (bindeb-pkg)
