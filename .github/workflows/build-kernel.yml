@@ -142,6 +142,11 @@ jobs:
           scripts/config --disable DEBUG_INFO
           scripts/config --enable DEBUG_INFO_NONE
           scripts/config --disable WERROR
+          scripts/config --module CONFIG_UHID
+          scripts/config --module CONFIG_HID_LOGITECH
+          scripts/config --module CONFIG_HID_LOGITECH_DJ
+          scripts/config --module CONFIG_HID_LOGITECH_HIDPP
+          scripts/config --disable R8169
           make olddefconfig
 
       - name: Compilar paquetes .deb (bindeb-pkg)
