@@ -183,7 +183,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Descargar paquetes del kernel
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: kernel-${{ github.event.inputs.kernel_version }}-deb
           path: dist
